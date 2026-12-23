@@ -97,8 +97,8 @@ class Chain:
                 tx["gas"] = int(self.w3.eth.estimate_gas(tx) * 1.15) + 5000
             except Exception as e:
                 raise ValueError(reason(e))
-        elif not self.local:
-            tx["gas"] = tx["gas"] * 11 // 10 if tx["gas"] > 21000 else tx["gas"]
+        elif not self.local and tx["gas"] > 21000:
+            tx["gas"] = tx["gas"] * 11 // 10
         signed = account.sign_transaction(tx)
         h = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         receipt = self.w3.eth.wait_for_transaction_receipt(h, timeout=180)
@@ -107,8 +107,17 @@ class Chain:
                 break
             time.sleep(1)
         if receipt.status != 1:
-            raise ValueError("The blockchain rejected the transaction.")
+            raise ValueError("The blockchain rejected the transaction. Hash: " + Web3.to_hex(h))
         return receipt
+
+    def transfer_gas(self, sender, to, wei) -> int:
+        """Gas for a plain ETH payment. It is not always 21,000: since the Glamsterdam upgrade the
+        first payment to a brand-new address costs much more, so we ask the network."""
+        try:
+            gas = self.w3.eth.estimate_gas({"from": sender, "to": Web3.to_checksum_address(to), "value": wei})
+        except Exception as e:
+            raise ValueError(reason(e))
+        return gas if gas <= 21000 else gas * 12 // 10
 
     def faucet(self, to, wei):
         """Local test networks only: Ganache/Hardhat give their first account lots of fake ETH."""

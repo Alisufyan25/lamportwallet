@@ -11,3 +11,5 @@ cache/
 artifacts/
 __pycache__/
 *.mp4
+
+*.pdf

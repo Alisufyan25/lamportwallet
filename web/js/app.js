@@ -404,7 +404,7 @@ function vaultSendDrawer(v) {
     <div class="chips">${S.accounts.map((a) => `<button type="button" data-a="${a.address}">${esc(a.name)}</button>`).join("")}</div>
     <label class="field">Amount<div class="affix"><input id="amt" inputmode="decimal" value="${small() ? "0.001" : "0.5"}"><span>ETH</span></div><span class="hint">The vault holds ${fmtEth(v.balance)} ETH</span></label>
     <div class="note">Signed with one-time key <b>#${v.keyIndex}</b> of ${v.total}. ${v.left === 1 ? "It is the <b>last key</b>, so a fresh tree is made and its root is put into this payment." : `${v.left - 1} payments will be left after this one.`}</div>
-    <p class="small faint">${esc(acct().name)} sends the transaction and pays the fee (about 590,000 to 680,000 gas, because checking a Lamport signature is a lot of hashing).</p>`,
+    <p class="small faint">${esc(acct().name)} sends the transaction and pays the fee (590,000 gas or more, because checking a Lamport signature is a lot of hashing).</p>`,
     `<button class="btn line" type="button" data-c2>Cancel</button><button class="btn primary" type="button" id="go">Sign and send</button>`);
   $$("[data-a]", d.el).forEach((b) => (b.onclick = () => { $("#to", d.el).value = b.dataset.a; }));
   $("[data-c2]", d.el).onclick = d.close;
@@ -506,7 +506,7 @@ function pageHow(el) {
     <table class="compare"><tr><th></th><th>Normal account</th><th>Quantum vault</th></tr>
       <tr><td>Signature</td><td>ECDSA, 65 bytes</td><td>Lamport, 16 KB with the hidden halves</td></tr>
       <tr><td>Safe from quantum computers</td><td>No</td><td>Yes (hash based)</td></tr>
-      <tr><td>Gas per payment</td><td>21,000</td><td>590,000 to 680,000</td></tr>
+      <tr><td>Gas per payment</td><td>21,000 (more for the first payment to a new address)</td><td>590,000 to 680,000 on Ganache and Hardhat, more on Sepolia</td></tr>
       <tr><td>Key reuse</td><td>Same key forever</td><td>New key every payment</td></tr></table>
   </div></section>`;
 }

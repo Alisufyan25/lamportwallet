@@ -267,8 +267,10 @@ def preview_send(to, amount):
     to = _address(to)
     v = wei(amount)
     me = signer()
-    fee = 21000 * chain().gas_price()
     bal = chain().balance(me.address)
+    if bal < v:
+        raise ValueError("Not enough ETH for this amount.")
+    fee = chain().transfer_gas(me.address, to, v) * chain().gas_price()
     return {"from": me.address, "to": to, "amount": str(v), "fee": str(fee), "total": str(v + fee), "balance": str(bal), "enough": bal >= v + fee}
 
 
@@ -278,9 +280,12 @@ def send_eth(to, amount):
     me = signer()
     c = chain()
     before = {"from": c.balance(me.address), "to": c.balance(to)}
-    if before["from"] < v + 21000 * c.gas_price():
+    if before["from"] < v:
+        raise ValueError("Not enough ETH for this amount.")
+    gas = c.transfer_gas(me.address, to, v)
+    if before["from"] < v + gas * c.gas_price():
         raise ValueError("Not enough ETH for this amount plus the network fee.")
-    r = c.send(me, {"to": to, "value": v, "gas": 21000})
+    r = c.send(me, {"to": to, "value": v, "gas": gas})
     h = hx(r.transactionHash)
     record("send", h, me.address, to, v, payer=me.address, block=r.blockNumber, gas_used=r.gasUsed)
     after = {"from": c.balance(me.address, r.blockNumber), "to": c.balance(to, r.blockNumber)}
@@ -320,9 +325,13 @@ def faucet():
             if len(_faucet_times) >= FAUCET_PER_DAY:
                 raise ValueError("Today's free test ETH is finished. Please try again tomorrow.")
             giver = Account.from_key(FAUCET_KEY)
-            if chain().balance(giver.address) < v + 21000 * chain().gas_price():
+            have = chain().balance(giver.address)
+            if have <= v:
                 raise ValueError("The free test ETH wallet is empty.")
-            r = chain().send(giver, {"to": address, "value": v, "gas": 21000})
+            gas = chain().transfer_gas(giver.address, address, v)
+            if have < v + gas * chain().gas_price():
+                raise ValueError("The free test ETH wallet is empty.")
+            r = chain().send(giver, {"to": address, "value": v, "gas": gas})
             _faucet_times.append(time.time())
             store.set_setting("got_faucet", True)
             giver = giver.address

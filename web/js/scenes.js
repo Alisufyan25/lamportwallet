@@ -40,7 +40,7 @@ function playSend(t, names) {
         s.innerHTML = `${stepTitle(3, "The blockchain adds it to a block")}
           <div class="sc-row"><div class="blockcard"><span class="bn">Block</span><b>#${t.block}</b>
             <span class="small muted">Gas used ${t.gas.toLocaleString()}</span><span class="mono small faint">${short(t.hash, 10, 8)}</span></div></div>`;
-        p.say(`The payment is saved forever in block <b>#${t.block}</b>. A normal ETH payment always uses 21,000 gas.`);
+        p.say(`The payment is saved forever in block <b>#${t.block}</b>. It used ${t.gas.toLocaleString()} gas.`);
         await p.wait(4000);
       } },
       { name: "Balances", len: 5000, run: async (p, s) => {
