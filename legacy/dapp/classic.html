@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>LamportWallet DApp: Quantum-Safe Wallet</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #e2e5ea;
+    --brand: #3b5bdb; --brand-soft: #e7ecff; --good: #2b8a3e; --good-soft: #e6f4ea;
+    --bad: #c92a2a; --bad-soft: #fdeaea; --a: #3b5bdb; --b: #f08c00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5; }
+  header { background: #1d2433; color: #fff; padding: 22px 32px; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: .2px; }
+  header p { margin: 4px 0 0; color: #c5cbd8; }
+  main { max-width: 1040px; margin: 24px auto; padding: 0 20px 40px; display: grid; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  h2 { margin: 0 0 12px; font-size: 18px; }
+  h3 { margin: 0 0 8px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  input { display: block; width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; color: var(--ink); background: #fff; }
+  .row input { width: auto; flex: 1; min-width: 220px; margin: 0; }
+  button { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.secondary { background: var(--brand-soft); color: var(--brand); }
+  button.danger { background: var(--bad-soft); color: var(--bad); }
+  .muted { color: var(--muted); }
+  .or { color: var(--muted); }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; word-break: break-all; }
+  .hidden { display: none !important; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+  .stat { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .stat span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .stat b { font-size: 18px; }
+  .steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+  .steps li { padding: 8px 12px; border-radius: 8px; background: var(--bg); color: var(--muted); }
+  .steps li.done { background: var(--good-soft); color: var(--good); }
+  .steps li.now { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .steps li.fail { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+  .result { margin-top: 12px; padding: 12px 14px; border-radius: 8px; font-weight: 600; }
+  .result.good { background: var(--good-soft); color: var(--good); }
+  .result.bad { background: var(--bad-soft); color: var(--bad); }
+  .sigwrap { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; margin-top: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(16, 16px); gap: 2px; }
+  .grid div { width: 16px; height: 16px; border-radius: 3px; }
+  .grid .a { background: var(--a); } .grid .b { background: var(--b); }
+  .legend { font-size: 13px; color: var(--muted); max-width: 520px; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  .tag { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tag.in { background: var(--good-soft); color: var(--good); } .tag.out { background: var(--brand-soft); color: var(--brand); }
+  pre#log { margin: 0; max-height: 220px; overflow: auto; background: #1d2433; color: #d6dbe6; padding: 12px 14px; border-radius: 8px; font-size: 12.5px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LamportWallet: Quantum-Safe Crypto Wallet</h1>
+  <p>Every payment is signed with a Lamport one-time signature (hashing only, safe from quantum computers)</p>
+</header>
+
+<main>
+  <!-- 1. CONNECT -->
+  <section class="card">
+    <h2>1. Connect to the blockchain</h2>
+    <div class="row">
+      <button id="btnMM">Connect MetaMask</button>
+      <span class="or">or</span>
+      <input id="rpc" value="http://127.0.0.1:7545" aria-label="Ganache RPC URL">
+      <button id="btnRPC" class="secondary">Use Ganache directly</button>
+    </div>
+    <p id="connInfo" class="muted">Not connected. This account only sends transactions and pays gas (the "relayer").</p>
+  </section>
+
+  <!-- 2. WALLET -->
+  <section class="card">
+    <h2>2. Wallet</h2>
+    <div class="grid2">
+      <div>
+        <h3>Create a new wallet</h3>
+        <label>First deposit (ETH)<input id="depFirst" value="5"></label>
+        <button id="btnDeploy" disabled>Create wallet</button>
+      </div>
+      <div>
+        <h3>Open an existing wallet</h3>
+        <label>Wallet address<input id="addrLoad" placeholder="0x..."></label>
+        <label>Current key file (optional, e.g. keys/key1.json from demo.js)<input type="file" id="keyFile" accept=".json"></label>
+        <button id="btnLoad" class="secondary" disabled>Open wallet</button>
+      </div>
+    </div>
+    <div id="walletInfo" class="hidden">
+      <div class="stats">
+        <div class="stat"><span>Wallet address</span><code id="wAddr"></code></div>
+        <div class="stat"><span>Balance</span><b id="wBal">-</b></div>
+        <div class="stat"><span>Nonce (payments made)</span><b id="wNonce">-</b></div>
+        <div class="stat"><span>pubKeyHash on chain</span><code id="wKey"></code></div>
+        <div class="stat"><span>Secret key in this browser</span><b id="wHasKey">-</b></div>
+      </div>
+      <div class="row">
+        <button id="btnRefresh" class="secondary">Refresh</button>
+        <button id="btnBackup" class="secondary">Download key backup</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. DEPOSIT -->
+  <section class="card">
+    <h2>3. Deposit ETH</h2>
+    <div class="row">
+      <input id="depAmt" value="1" aria-label="Deposit amount in ETH">
+      <button id="btnDeposit" disabled>Deposit</button>
+    </div>
+  </section>
+
+  <!-- 4. PAY -->
+  <section class="card">
+    <h2>4. Pay with a Lamport signature</h2>
+    <div class="grid2">
+      <label>Receiver address<input id="payTo" placeholder="0x..."></label>
+      <label>Amount (ETH)<input id="payAmt" value="1"></label>
+    </div>
+    <button id="btnPay" disabled>Sign and send payment</button>
+    <ul class="steps" id="steps">
+      <li data-s="1">1. Make the NEXT one-time key (offline, in this browser)</li>
+      <li data-s="2">2. Build the message: wallet + chain + nonce + receiver + amount + next key</li>
+      <li data-s="3">3. Sign: reveal 1 secret from each of the 256 pairs</li>
+      <li data-s="4">4. Relayer sends the transaction (pays gas)</li>
+      <li data-s="5">5. Contract hashes the secrets and checks pubKeyHash</li>
+      <li data-s="6">6. Money sent, old key burned, new key active</li>
+    </ul>
+    <div class="sigwrap hidden" id="sigwrap">
+      <div class="grid" id="grid" aria-label="Which secret was revealed for each of the 256 bits"></div>
+      <div class="legend">
+        <p><b>Your signature, bit by bit.</b> Each square is one bit of the message hash (256 in total).</p>
+        <p><span class="dot" style="background:var(--a)"></span>bit 0: secret A revealed<br>
+           <span class="dot" style="background:var(--b)"></span>bit 1: secret B revealed</p>
+        <p>A different message gives a different pattern, and it needs secrets that are still hidden. So a thief cannot reuse this signature.</p>
+      </div>
+    </div>
+    <div id="payResult"></div>
+  </section>
+
+  <!-- 5. ATTACKS -->
+  <section class="card">
+    <h2>5. Attack demo (uses the last payment's signature)</h2>
+    <p class="muted">An attacker can see your signature on the blockchain. Try to misuse it:</p>
+    <div class="row">
+      <button id="btnRedirect" class="danger" disabled>Attacker changes the receiver</button>
+      <button id="btnReplay" class="danger" disabled>Attacker sends it again (replay)</button>
+      <button id="btnAmount" class="danger" disabled>Attacker changes the amount</button>
+    </div>
+    <div id="attackResult"></div>
+  </section>
+
+  <!-- 6. HISTORY -->
+  <section class="card">
+    <h2>6. History (from contract events)</h2>
+    <table>
+      <thead><tr><th>Type</th><th>From / To</th><th>Amount</th><th>Nonce</th><th>Block</th></tr></thead>
+      <tbody id="hist"><tr><td colspan="5" class="muted">Open a wallet to see its history.</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Log</h2>
+    <pre id="log"></pre>
+  </section>
+</main>
+
+<script src="ethers.umd.min.js"></script>
+<script src="contract.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let provider = null, signer = null, wallet = null, lastPay = null;
+const memKeys = {};
+
+/* ---------- helpers ---------- */
+function log(msg) {
+  const t = new Date().toLocaleTimeString();
+  $("log").textContent = `[${t}] ${msg}\n` + $("log").textContent;
+}
+const short = (h) => h ? h.slice(0, 10) + "..." + h.slice(-6) : "";
+const eth = (wei) => Number(ethers.formatEther(wei)).toLocaleString(undefined, { maximumFractionDigits: 6 }) + " ETH";
+function why(e) {
+  return e?.reason || e?.revert?.args?.[0] || e?.info?.error?.message || e?.shortMessage || e?.message || String(e);
+}
+function setBusy(on) { document.querySelectorAll("button").forEach((b) => (b.dataset.busy = on ? "1" : "")); refreshButtons(); }
+function refreshButtons() {
+  const busy = document.querySelector("button[data-busy='1']") !== null;
+  $("btnDeploy").disabled = busy || !signer;
+  $("btnLoad").disabled = busy || !signer;
+  $("btnDeposit").disabled = busy || !wallet;
+  $("btnPay").disabled = busy || !wallet;
+  ["btnRedirect", "btnReplay", "btnAmount"].forEach((id) => ($(id).disabled = busy || !lastPay));
+}
+function result(el, ok, text) { $(el).innerHTML = `<div class="result ${ok ? "good" : "bad"}">${text}</div>`; }
+
+/* ---------- Lamport (same logic as scripts/lamport.js) ---------- */
+function generateKey() {
+  const priv = [], pub = [];
+  for (let i = 0; i < 256; i++) {
+    const a = ethers.hexlify(ethers.randomBytes(32)), b = ethers.hexlify(ethers.randomBytes(32));
+    priv.push([a, b]);
+    pub.push([ethers.keccak256(a), ethers.keccak256(b)]);
+  }
+  return { priv, pub, pubKeyHash: pubKeyHashOf(pub) };
+}
+function pubKeyHashOf(pub) { return ethers.keccak256(ethers.concat(pub.flat())); }
+function sign(msgHash, key) {
+  const bits = BigInt(msgHash), sig = [], otherHalf = [], pattern = [];
+  for (let i = 0; i < 256; i++) {
+    const bit = Number((bits >> BigInt(255 - i)) & 1n);
+    sig.push(key.priv[i][bit]);
+    otherHalf.push(key.pub[i][1 - bit]);
+    pattern.push(bit);
+  }
+  return { sig, otherHalf, pattern };
+}
+
+/* ---------- key storage (browser) ---------- */
+function loadStore(addr) {
+  const k = addr.toLowerCase();
+  try { const s = localStorage.getItem("lamport:" + k); if (s) return JSON.parse(s); } catch (e) {}
+  return memKeys[k] || { current: null, pending: null };
+}
+function saveStore(addr, st) {
+  const k = addr.toLowerCase();
+  memKeys[k] = st;
+  try { localStorage.setItem("lamport:" + k, JSON.stringify(st)); }
+  catch (e) { log("Warning: browser storage not available. Download a key backup before closing the page."); }
+}
+async function currentKey() {
+  const onChain = await wallet.pubKeyHash();
+  const st = loadStore(await wallet.getAddress());
+  if (st.current && st.current.pubKeyHash === onChain) return st.current;
+  if (st.pending && st.pending.pubKeyHash === onChain) {   // payment went through but page closed early
+    saveStore(await wallet.getAddress(), { current: st.pending, pending: null });
+    return st.pending;
+  }
+  return null;
+}
+
+/* ---------- connect ---------- */
+async function afterConnect(label) {
+  const addr = await signer.getAddress();
+  const net = await provider.getNetwork();
+  const bal = await provider.getBalance(addr);
+  $("connInfo").innerHTML = `Connected with <b>${label}</b> · relayer <code>${addr}</code> · chain ID ${net.chainId} · ${eth(bal)}`;
+  log(`Connected (${label}) as ${addr}, chain ${net.chainId}`);
+  refreshButtons();
+}
+$("btnMM").onclick = async () => {
+  if (!window.ethereum) { alert("MetaMask not found. Install MetaMask, or use 'Use Ganache directly'."); return; }
+  try {
+    provider = new ethers.BrowserProvider(window.ethereum, undefined, { cacheTimeout: -1 });
+    await provider.send("eth_requestAccounts", []);
+    signer = await provider.getSigner();
+    window.ethereum.on?.("accountsChanged", () => location.reload());
+    window.ethereum.on?.("chainChanged", () => location.reload());
+    await afterConnect("MetaMask");
+  } catch (e) { log("Connect failed: " + why(e)); }
+};
+$("btnRPC").onclick = async () => {
+  try {
+    provider = new ethers.JsonRpcProvider($("rpc").value.trim(), undefined, { cacheTimeout: -1 });
+    signer = await provider.getSigner(0);
+    await afterConnect("Ganache account #0");
+  } catch (e) { log("Could not reach " + $("rpc").value + ": " + why(e) + ". Is Ganache open?"); }
+};
+
+/* ---------- wallet ---------- */
+async function openWallet(addr) {
+  wallet = new ethers.Contract(addr, LAMPORT.abi, signer);
+  $("walletInfo").classList.remove("hidden");
+  $("addrLoad").value = addr;
+  await refreshWallet();
+  refreshButtons();
+}
+async function refreshWallet() {
+  if (!wallet) return;
+  const addr = await wallet.getAddress();
+  const [bal, nonce, pk] = await Promise.all([provider.getBalance(addr), wallet.nonce(), wallet.pubKeyHash()]);
+  $("wAddr").textContent = addr;
+  $("wBal").textContent = eth(bal);
+  $("wNonce").textContent = nonce.toString();
+  $("wKey").textContent = short(pk);
+  const k = await currentKey();
+  $("wHasKey").textContent = k ? "Yes, matches the chain" : "No: import the current key file";
+  $("wHasKey").style.color = k ? "var(--good)" : "var(--bad)";
+  await loadHistory();
+}
+$("btnDeploy").onclick = async () => {
+  setBusy(true);
+  try {
+    log("Making key #0 (512 secrets)...");
+    const key0 = generateKey();
+    const f = new ethers.ContractFactory(LAMPORT.abi, LAMPORT.bytecode, signer);
+    const c = await f.deploy(key0.pubKeyHash, { value: ethers.parseEther($("depFirst").value || "0") });
+    log("Deploy sent: " + c.deploymentTransaction().hash);
+    await c.waitForDeployment();
+    const addr = await c.getAddress();
+    saveStore(addr, { current: key0, pending: null });
+    log("Wallet created at " + addr + ". Contract stores only pubKeyHash " + short(key0.pubKeyHash));
+    await openWallet(addr);
+  } catch (e) { log("Create failed: " + why(e)); }
+  setBusy(false);
+};
+$("btnLoad").onclick = async () => {
+  const addr = $("addrLoad").value.trim();
+  if (!ethers.isAddress(addr)) { alert("Enter a valid wallet address."); return; }
+  setBusy(true);
+  try {
+    if ((await provider.getCode(addr)) === "0x") throw new Error("No contract at this address on this network.");
+    const file = $("keyFile").files[0];
+    if (file) {
+      const key = JSON.parse(await file.text());
+      key.pubKeyHash = pubKeyHashOf(key.pub);   // never trust the file's own hash
+      const onChain = await new ethers.Contract(addr, LAMPORT.abi, provider).pubKeyHash();
+      if (key.pubKeyHash !== onChain) log("This key file is NOT the wallet's current key (it may already be used).");
+      else { saveStore(addr, { current: key, pending: null }); log("Key file imported. It matches the chain."); }
+    }
+    await openWallet(addr);
+  } catch (e) { log("Open failed: " + why(e)); }
+  setBusy(false);
+};
+$("btnRefresh").onclick = () => refreshWallet().catch((e) => log(why(e)));
+$("btnBackup").onclick = async () => {
+  const addr = await wallet.getAddress();
+  const blob = new Blob([JSON.stringify(loadStore(addr))], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `lamport-keys-${addr.slice(0, 8)}.json`;
+  a.click();
+  log("Key backup downloaded. Keep it secret.");
+};
+
+/* ---------- deposit ---------- */
+$("btnDeposit").onclick = async () => {
+  setBusy(true);
+  try {
+    const tx = await signer.sendTransaction({ to: await wallet.getAddress(), value: ethers.parseEther($("depAmt").value) });
+    await tx.wait();
+    log("Deposited " + $("depAmt").value + " ETH");
+    await refreshWallet();
+  } catch (e) { log("Deposit failed: " + why(e)); }
+  setBusy(false);
+};
+
+/* ---------- pay ---------- */
+function step(n, state) {
+  document.querySelectorAll("#steps li").forEach((li) => {
+    const s = Number(li.dataset.s);
+    li.className = s < n ? "done" : s === n ? state : "";
+  });
+}
+function drawGrid(pattern) {
+  $("grid").innerHTML = pattern.map((b, i) => `<div class="${b ? "b" : "a"}" title="bit ${i}: ${b} (secret ${b ? "B" : "A"})"></div>`).join("");
+  $("sigwrap").classList.remove("hidden");
+}
+$("btnPay").onclick = async () => {
+  const to = $("payTo").value.trim();
+  if (!ethers.isAddress(to)) { alert("Enter a valid receiver address."); return; }
+  setBusy(true); $("payResult").innerHTML = "";
+  const wAddr = await wallet.getAddress();
+  try {
+    const amount = ethers.parseEther($("payAmt").value);
+    const key = await currentKey();
+    if (!key) throw new Error("This browser does not hold the wallet's current key. Import it first.");
+    step(1, "now"); const next = generateKey();
+    saveStore(wAddr, { current: key, pending: next });            // save next key BEFORE sending
+    step(2, "now"); const h = await wallet.messageHash(to, amount, next.pubKeyHash);
+    log("Message hash: " + h);
+    step(3, "now"); const { sig, otherHalf, pattern } = sign(h, key); drawGrid(pattern);
+    step(4, "now"); const tx = await wallet.sendWithSignature(to, amount, next.pubKeyHash, sig, otherHalf);
+    log("Payment sent: " + tx.hash);
+    step(5, "now"); const rc = await tx.wait();
+    saveStore(wAddr, { current: next, pending: null });
+    step(7, "done");
+    lastPay = { to, amount, nextHash: next.pubKeyHash, sig, otherHalf };
+    result("payResult", true, `Paid ${eth(amount)} to ${short(to)}. Signature verified on chain. Gas used: ${rc.gasUsed.toLocaleString()}. Old key burned, new key active.`);
+    log("Payment confirmed in block " + rc.blockNumber + ", gas " + rc.gasUsed);
+    await refreshWallet();
+  } catch (e) {
+    const cur = document.querySelector("#steps li.now"); if (cur) cur.className = "fail";
+    saveStore(wAddr, { current: (await currentKey()) || loadStore(wAddr).current, pending: null });
+    result("payResult", false, "Payment failed: " + why(e));
+    log("Payment failed: " + why(e));
+  }
+  setBusy(false);
+};
+
+/* ---------- attacks ---------- */
+async function attack(label, to, amount, nextHash) {
+  setBusy(true);
+  try {
+    await wallet.sendWithSignature.staticCall(to, amount, nextHash, lastPay.sig, lastPay.otherHalf);
+    result("attackResult", false, `${label}: the contract ACCEPTED it. This should never happen!`);
+  } catch (e) {
+    result("attackResult", true, `${label}: REJECTED by the contract ("${why(e)}"). The money is safe.`);
+    log(`${label} -> rejected: ${why(e)}`);
+  }
+  setBusy(false);
+}
+// The attacker also puts in a next key of their own, so the wallet would become theirs
+const attackerKey = () => ethers.hexlify(ethers.randomBytes(32));
+$("btnRedirect").onclick = () => attack("Attacker changed the receiver to himself", ethers.Wallet.createRandom().address, lastPay.amount, attackerKey());
+$("btnReplay").onclick = () => attack("Attacker replayed the exact same payment", lastPay.to, lastPay.amount, lastPay.nextHash);
+$("btnAmount").onclick = () => attack("Attacker doubled the amount", lastPay.to, lastPay.amount * 2n, attackerKey());
+
+/* ---------- history ---------- */
+async function loadHistory() {
+  const [dep, sent] = await Promise.all([
+    wallet.queryFilter(wallet.filters.Deposited(), 0),
+    wallet.queryFilter(wallet.filters.Sent(), 0),
+  ]);
+  const rows = [
+    ...dep.map((e) => ({ b: e.blockNumber, html: `<td><span class="tag in">Deposit</span></td><td><code>${short(e.args.from)}</code></td><td>${eth(e.args.amount)}</td><td>-</td><td>${e.blockNumber}</td>` })),
+    ...sent.map((e) => ({ b: e.blockNumber, html: `<td><span class="tag out">Payment</span></td><td><code>${short(e.args.to)}</code></td><td>${eth(e.args.amount)}</td><td>${e.args.nonce}</td><td>${e.blockNumber}</td>` })),
+  ].sort((x, y) => y.b - x.b);
+  $("hist").innerHTML = rows.length ? rows.map((r) => `<tr>${r.html}</tr>`).join("") : `<tr><td colspan="5" class="muted">No activity yet.</td></tr>`;
+}
+</script>
+</body>
+</html>

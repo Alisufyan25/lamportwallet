@@ -1,0 +1,21 @@
+# Render.com reads this file and makes the live website from it (free plan).
+services:
+  - type: web
+    name: lamportwallet
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    # one worker: unlocked wallets are kept in this worker's memory
+    startCommand: gunicorn --chdir backend app:app --workers 1 --threads 8 --timeout 240 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: LW_PUBLIC
+        value: "1"
+      - key: LW_RPC
+        value: https://ethereum-sepolia-rpc.publicnode.com
+      - key: LW_FAUCET_KEY
+        sync: false        # Render asks you for it. Never write it here.
+      - key: LW_FAUCET_ETH
+        value: "0.02"

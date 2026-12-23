@@ -1,0 +1,13 @@
+# secrets and private data: never upload these
+data/
+keys/
+.env
+hardhat.config.js
+
+# big folders that can be made again
+venv/
+node_modules/
+cache/
+artifacts/
+__pycache__/
+*.mp4

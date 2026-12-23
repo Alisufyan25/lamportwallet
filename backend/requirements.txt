@@ -1,0 +1,5 @@
+flask>=3.0
+web3>=7.0
+eth-account>=0.13
+cryptography>=42
+gunicorn>=22 ; platform_system != "Windows"

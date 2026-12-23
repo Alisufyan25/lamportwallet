@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LamportWallet: a wallet quantum computers can’t open</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B2545'/%3E%3Cpath d='M16 7v6M16 13l-7 6M16 13l7 6M9 19l-3 6M9 19l3 6M23 19l-3 6M23 19l3 6' stroke='%23F2A93B' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#wallet" aria-label="LamportWallet home">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="8" r="3.2"/>
+      <path d="M20 11v5M20 16l-9 7M20 16l9 7M11 23l-4 8M11 23l4 8M29 23l-4 8M29 23l4 8"/>
+      <rect x="4.5" y="31" width="5" height="5" rx="1.2"/><rect x="12.5" y="31" width="5" height="5" rx="1.2"/>
+      <rect x="22.5" y="31" width="5" height="5" rx="1.2"/><rect x="30.5" y="31" width="5" height="5" rx="1.2"/>
+    </svg>
+    <span class="brand-text"><b>LamportWallet</b><small>A crypto wallet that quantum computers can’t open</small></span>
+  </a>
+  <div class="topbar-right">
+    <button class="chip net" id="netChip" type="button" aria-live="polite" title="Connection">
+      <span class="dot"></span><span id="netText">Not connected</span>
+    </button>
+    <button class="btn primary" id="btnConnect" type="button">Connect</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidenav" aria-label="Sections">
+    <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+    <a href="#wallet" data-view="wallet" class="nav-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg>My wallet</a>
+    <a href="#send" data-view="send" class="nav-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-7-6 16-3-6.5z"/></svg>Send money</a>
+    <a href="#keys" data-view="keys" class="nav-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v3M12 9.5l-6 4.5M12 9.5l6 4.5"/><rect x="3" y="15" width="6" height="5" rx="1.2"/><rect x="15" y="15" width="6" height="5" rx="1.2"/></svg>My keys</a>
+    <a href="#attack" data-view="attack" class="nav-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Try to hack it</a>
+    <a href="#history" data-view="history" class="nav-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>History</a>
+    <a href="#learn" data-view="learn" class="nav-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C7 4 10 4.5 12 6c2-1.5 5-2 8-.5V19c-3-1.5-6-1-8 .5-2-1.5-5-2-8-.5z"/><path d="M12 6v13.5"/></svg>How it works</a>
+    <div class="nav-foot">
+      <p>Words with a dotted line have a short explanation. Tap them.</p>
+      <a href="classic.html">Classic version 1 page</a>
+    </div>
+  </nav>
+
+  <main id="main">
+
+    <!-- ============ WALLET ============ -->
+    <section class="view" id="view-wallet" data-view="wallet">
+      <div class="onboard" id="onboard">
+        <div class="onboard-copy">
+          <h1>A wallet that a quantum computer can’t open</h1>
+          <p class="lede">Normal crypto wallets use a lock (<button class="term" data-term="ecdsa" type="button">ECDSA</button>) that future <button class="term" data-term="quantum" type="button">quantum computers</button> could break. This wallet signs every payment with a <button class="term" data-term="onekey" type="button">single-use key</button> made only from <button class="term" data-term="hashing" type="button">hashing</button>, which they can’t break.</p>
+          <p class="onboard-note">Every action plays live on screen, step by step, using your real data. New to this? Read <a href="#learn">How it works</a>.</p>
+          <ol class="onboard-steps">
+            <li class="is-done-when-connected"><b>Connect</b> to Ganache or MetaMask. That account only pays the small <button class="term" data-term="fee" type="button">network fee</button>.</li>
+            <li><b>Create your wallet.</b> Your browser makes the secret keys. Only a <button class="term" data-term="root" type="button">master fingerprint</button> goes on the blockchain.</li>
+            <li><b>Send money</b> and watch every step happen.</li>
+          </ol>
+        </div>
+        <div class="onboard-forms">
+          <form class="panel" id="formCreate">
+            <h2>Create a wallet</h2>
+            <fieldset class="seg" aria-label="How many payments">
+              <legend>How many payments before new keys are needed?</legend>
+              <label><input type="radio" name="depth" value="2"><span>4</span></label>
+              <label><input type="radio" name="depth" value="3"><span>8</span></label>
+              <label><input type="radio" name="depth" value="4" checked><span>16</span></label>
+              <label><input type="radio" name="depth" value="5"><span>32</span></label>
+            </fieldset>
+            <label class="field">Money to put in first
+              <span class="input-unit"><input id="depFirst" inputmode="decimal" value="5"><em>ETH</em></span>
+            </label>
+            <button class="btn primary wide" id="btnCreate" type="submit" disabled>Create wallet</button>
+            <p class="hint" id="createHint">Connect first, using the button at the top right.</p>
+          </form>
+          <form class="panel" id="formOpen">
+            <h2>Open a wallet I made before</h2>
+            <label class="field">Wallet address
+              <input id="addrOpen" placeholder="0x…" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field file">Key backup file (optional)
+              <input type="file" id="keyFile" accept=".json">
+              <span class="hint">A backup from this page, or keys/tree2.json from demo-merkle.js</span>
+            </label>
+            <button class="btn ghost wide" id="btnOpen" type="submit" disabled>Open wallet</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="dash hidden" id="dash">
+        <div class="safe-card" id="safeCard">
+          <svg class="safe-shield" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" class="ss-ring"/>
+            <circle cx="60" cy="60" r="54" class="ss-ring ss-ring-2"/>
+            <path d="M60 22l30 12v24c0 18-12.5 32-30 36-17.5-4-30-18-30-36V34z" class="ss-body"/>
+            <path d="M47 60l9 9 18-19" class="ss-check"/>
+          </svg>
+          <div class="safe-copy">
+            <h1 id="safeTitle">Your money is protected</h1>
+            <p id="safeText"></p>
+            <button class="addr copy" id="wAddr" type="button" data-copy="" title="Copy wallet address"></button>
+          </div>
+          <div class="dash-actions">
+            <button class="btn ghost" id="btnBackup" type="button">Download key backup</button>
+            <button class="btn ghost" id="btnClose" type="button">Switch wallet</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat stat-balance">
+            <span class="stat-label">Balance</span>
+            <span class="stat-value"><span id="sBal">0</span> <small>ETH</small></span>
+          </div>
+          <div class="stat stat-ring">
+            <svg viewBox="0 0 64 64" class="ring" aria-hidden="true">
+              <circle cx="32" cy="32" r="26" class="ring-track"/>
+              <circle cx="32" cy="32" r="26" class="ring-fill" id="ringFill"/>
+            </svg>
+            <div>
+              <span class="stat-label">Payments left before new keys</span>
+              <span class="stat-value"><span id="sKeys">0</span><small id="sKeysOf"> of 0</small></span>
+            </div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Payments made</span>
+            <span class="stat-value" id="sNonce">0</span>
+          </div>
+          <div class="stat stat-root">
+            <span class="stat-label"><button class="term" data-term="root" type="button">Master fingerprint</button> on the blockchain</span>
+            <button class="hash copy" id="sRoot" type="button" title="Copy"></button>
+            <span class="keystate" id="sKeyState"></span>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel tree-panel">
+            <div class="panel-head">
+              <h2>Your keys, as a tree</h2>
+              <div class="legend">
+                <span><i class="lg lg-next"></i>Signs next</span>
+                <span><i class="lg lg-free"></i>Ready</span>
+                <span><i class="lg lg-used"></i>Used up</span>
+              </div>
+            </div>
+            <div class="tree-wrap" id="treeDash"></div>
+            <p class="caption-s" id="treeDashCaption"></p>
+          </div>
+          <div class="side-stack">
+            <form class="panel" id="formDeposit">
+              <h2>Add money</h2>
+              <label class="field">Amount
+                <span class="input-unit"><input id="depAmt" inputmode="decimal" value="1"><em>ETH</em></span>
+              </label>
+              <button class="btn ghost wide" id="btnDeposit" type="submit">Add money</button>
+            </form>
+            <div class="panel quick">
+              <h2>Next</h2>
+              <p>Send money and watch one key get used up.</p>
+              <a class="btn primary wide" href="#send">Send money</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SEND ============ -->
+    <section class="view" id="view-send" data-view="send">
+      <div class="view-head">
+        <h1>Send money</h1>
+        <p class="lede">Your browser signs the payment with your next <button class="term" data-term="onekey" type="button">single-use key</button>. The blockchain checks it before any money moves.</p>
+      </div>
+      <div class="needs-wallet">Create or open a wallet first. <a href="#wallet">Go to My wallet</a></div>
+
+      <div class="send-layout has-wallet">
+        <form class="panel" id="formSend">
+          <h2>Payment</h2>
+          <label class="field">Send to (wallet address)
+            <input id="payTo" placeholder="0x…" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="pick-accounts" id="pickAccounts" aria-label="Pick a Ganache account"></div>
+          <label class="field">Amount
+            <span class="input-unit"><input id="payAmt" inputmode="decimal" value="1"><em>ETH</em></span>
+          </label>
+          <div class="keyline" id="keyline"></div>
+          <button class="btn primary wide big" id="btnSend" type="submit">Sign and send</button>
+          <p class="hint send-hint">The screen plays every step with your real data while the payment happens.</p>
+        </form>
+        <div class="stage" id="stageSend" data-title="Your payment, step by step"
+             data-idle-title="Ready when you are"
+             data-idle="Press “Sign and send”. You’ll watch your payment become a code, get signed with secrets, get proved with your key tree, and get checked by the blockchain."></div>
+      </div>
+    </section>
+
+    <!-- ============ KEYS ============ -->
+    <section class="view" id="view-keys" data-view="keys">
+      <div class="view-head">
+        <h1>My keys</h1>
+        <p class="lede">Each square is one <button class="term" data-term="onekey" type="button">single-use key</button>. They join up into one <button class="term" data-term="root" type="button">master fingerprint</button> at the top, which is the only thing stored on the blockchain. Tap a key.</p>
+      </div>
+      <div class="needs-wallet">Create or open a wallet first. <a href="#wallet">Go to My wallet</a></div>
+      <div class="keys-grid has-wallet">
+        <div class="panel">
+          <div class="tree-wrap big" id="treeKeys"></div>
+        </div>
+        <aside class="panel key-detail" id="keyDetail" aria-live="polite">
+          <h2>Key details</h2>
+          <p class="hint">Tap a key in the tree.</p>
+        </aside>
+      </div>
+      <div class="stage has-wallet keys-stage" id="stageKeys" data-title="How the blockchain knows a key is yours"
+           data-idle-title="Pick a key, then press “Show its proof”"
+           data-idle="You’ll watch the key’s code climb the tree, level by level, until it reaches your master fingerprint."></div>
+    </section>
+
+    <!-- ============ ATTACK ============ -->
+    <section class="view" id="view-attack" data-view="attack">
+      <div class="view-head">
+        <h1>Try to hack it</h1>
+        <p class="lede">Be the thief. Each test tries to trick the blockchain with a fake payment. It is a dry run: no fee, no money moves.</p>
+      </div>
+      <div class="needs-wallet">Create or open a wallet first. <a href="#wallet">Go to My wallet</a></div>
+      <p class="banner has-wallet hidden" id="attackNeedPay">Tests 1 to 5 copy your last payment. Send one payment first to unlock them.</p>
+      <div class="stage has-wallet attack-stage" id="stageAttack" data-title="Watch the attack happen"
+           data-idle-title="Pick a test below"
+           data-idle="Each test replays a thief’s trick with your real data, then shows exactly where the blockchain catches it."></div>
+      <div class="attacks has-wallet" id="attacks">
+        <article class="attack" data-attack="redirect">
+          <span class="attack-num">Test 1</span>
+          <h3>Send it to me instead</h3>
+          <p>Copy your last signature and change who gets the money.</p>
+          <button class="btn danger" type="button">Watch this test</button>
+          <div class="verdict" aria-live="polite"></div>
+        </article>
+        <article class="attack" data-attack="amount">
+          <span class="attack-num">Test 2</span>
+          <h3>Make it bigger</h3>
+          <p>Keep the signature but double the amount.</p>
+          <button class="btn danger" type="button">Watch this test</button>
+          <div class="verdict" aria-live="polite"></div>
+        </article>
+        <article class="attack" data-attack="replay">
+          <span class="attack-num">Test 3</span>
+          <h3>Send it again</h3>
+          <p>Repeat your last payment exactly, to get paid twice.</p>
+          <button class="btn danger" type="button">Watch this test</button>
+          <div class="verdict" aria-live="polite"></div>
+        </article>
+        <article class="attack" data-attack="root">
+          <span class="attack-num">Test 4</span>
+          <h3>Take over the wallet</h3>
+          <p>Swap in the thief’s own master fingerprint, so future keys are his.</p>
+          <button class="btn danger" type="button">Watch this test</button>
+          <div class="verdict" aria-live="polite"></div>
+        </article>
+        <article class="attack" data-attack="burned">
+          <span class="attack-num">Test 5</span>
+          <h3>Use a stolen old key</h3>
+          <p>Sign a new payment with a key that was already used up.</p>
+          <button class="btn danger" type="button">Watch this test</button>
+          <div class="verdict" aria-live="polite"></div>
+        </article>
+        <article class="attack" data-attack="outsider">
+          <span class="attack-num">Test 6</span>
+          <h3>Bring my own key</h3>
+          <p>Sign with a brand-new key that isn’t in your tree.</p>
+          <button class="btn danger" type="button">Watch this test</button>
+          <div class="verdict" aria-live="polite"></div>
+        </article>
+      </div>
+      <div class="attack-foot has-wallet">
+        <button class="btn ghost" id="btnRunAll" type="button">Run all 6 quickly</button>
+        <div class="scoreboard" id="scoreboard" aria-live="polite">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="sb-track"/><circle cx="18" cy="18" r="15" class="sb-fill" id="sbFill"/></svg>
+          <span id="attackScore">No tests run yet</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HISTORY ============ -->
+    <section class="view" id="view-history" data-view="history">
+      <div class="view-head">
+        <h1>History</h1>
+        <p class="lede">Everything your wallet did, read straight from the blockchain.</p>
+      </div>
+      <div class="needs-wallet">Create or open a wallet first. <a href="#wallet">Go to My wallet</a></div>
+      <div class="filters has-wallet" role="tablist" aria-label="Filter history" id="histFilters">
+        <button type="button" role="tab" aria-selected="true" data-f="all">All</button>
+        <button type="button" role="tab" aria-selected="false" data-f="pay">Payments</button>
+        <button type="button" role="tab" aria-selected="false" data-f="dep">Money added</button>
+        <button type="button" role="tab" aria-selected="false" data-f="root">New key trees</button>
+      </div>
+      <ol class="timeline has-wallet" id="timeline"></ol>
+    </section>
+
+    <!-- ============ LEARN ============ -->
+    <section class="view" id="view-learn" data-view="learn">
+      <div class="view-head">
+        <h1>How it works</h1>
+        <p class="lede">Why normal wallets are at risk, how a payment picks secrets, and what it costs.</p>
+      </div>
+
+      <div class="learn-compare">
+        <article class="panel threat">
+          <h2>Normal wallet lock (<button class="term" data-term="ecdsa" type="button">ECDSA</button>)</h2>
+          <p class="big-word bad">Can be broken</p>
+          <p>A quantum computer can work backwards from your public key to your secret key, then spend your money.</p>
+        </article>
+        <article class="panel threat">
+          <h2>Our lock (<button class="term" data-term="hashing" type="button">hashing</button> only)</h2>
+          <p class="big-word good">Stays safe</p>
+          <p>Hashing can’t be worked backwards. Quantum computers only make guessing a little faster, which is still far too slow.</p>
+        </article>
+      </div>
+
+      <div class="panel playground">
+        <div class="panel-head">
+          <h2>Try it: how a payment picks secrets</h2>
+          <p class="hint">Runs only in your browser.</p>
+        </div>
+        <label class="field">Type any payment
+          <input id="playMsg" value="Pay 1 ETH to Ali" spellcheck="false">
+        </label>
+        <div class="play-hash"><span>Its code</span><code id="playHash"></code></div>
+        <div class="play-bits" id="playBits" aria-label="First 16 digits and the secret each one shows"></div>
+        <p class="caption-s">The first 16 of 256 digits. Change one letter and about half the digits flip, so totally different secrets would be needed.</p>
+      </div>
+
+      <div class="learn-cost">
+        <div class="panel">
+          <h2>What it costs (measured)</h2>
+          <div class="bars" id="costBars"></div>
+          <p class="caption-s">Network fee for one payment, in gas units, from our tests. Going from 4 keys to 1,024 keys adds less than 2%.</p>
+        </div>
+        <div class="panel">
+          <h2>Questions people ask</h2>
+          <div class="faq">
+            <details><summary>Why can each key be used only once?</summary><p>Signing shows half of a key’s secrets. If one key signed two different payments, a thief could mix the shown secrets to fake a third. So each key signs once and is then used up.</p></details>
+            <details><summary>Why a tree of keys?</summary><p>Storing every key on the blockchain would be expensive. The tree squeezes all of them into one 32-byte master fingerprint, and each payment brings a small proof.</p></details>
+            <details><summary>What happens when the keys run out?</summary><p>The last payment in a tree also swaps in a fresh tree. The page does this for you, so the wallet never gets stuck.</p></details>
+            <details><summary>Is this used in the real world?</summary><p>Yes, the same idea. In 2024 the US standards body NIST approved SLH-DSA (from SPHINCS+), a signature built from hash trees, to replace quantum-weak ones.</p></details>
+            <details><summary>Where are my secret keys?</summary><p>Only in this browser. The blockchain only ever sees the master fingerprint and the secrets you show when you pay. Download a backup to keep them safe.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ CONNECT MODAL ============ -->
+<dialog class="modal" id="connectModal" aria-labelledby="connectTitle">
+  <form method="dialog" class="modal-card">
+    <h2 id="connectTitle">Connect a wallet</h2>
+    <p>This account carries your payments and pays the network fee. It never sees your secret keys.</p>
+    <div class="connect-options">
+      <div class="option option-rpc">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="7" rx="2"/><rect x="5" y="18" width="22" height="7" rx="2"/><circle cx="9.5" cy="10.5" r="1.2"/><circle cx="9.5" cy="21.5" r="1.2"/></svg>
+        <span><b>Ganache (easiest)</b><small>No MetaMask needed. Uses Ganache account 0.</small>
+          <span class="rpc-row"><input id="rpc" value="http://127.0.0.1:7545" aria-label="Ganache address" spellcheck="false"><button class="btn primary" id="optRPC" type="button">Connect</button></span>
+        </span>
+      </div>
+      <button class="option option-lw" id="optLW" type="button">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6" r="2.6"/><path d="M16 9v4M16 13l-7 5M16 13l7 5M9 18l-3 6M9 18l3 6M23 18l-3 6M23 18l3 6"/></svg>
+        <span><b>LamportWallet (my own wallet)</b><small id="lwHint">The Chrome extension, or the web app open in another tab (<a href="/wallet/" target="_blank" rel="noopener">open it</a>)</small></span>
+      </button>
+      <button class="option" id="optMM" type="button">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6l9 6-2-5zM27 6l-9 6 2-5zM9 20l-2 5 6-2zM23 20l2 5-6-2zM12 13l-2 4 6 1 6-1-2-4-4 3z"/></svg>
+        <span><b>MetaMask</b><small>MetaMask must be on the Ganache network (chain ID 1337)</small></span>
+      </button>
+    </div>
+    <button class="btn ghost close" value="cancel">Cancel</button>
+  </form>
+</dialog>
+
+<!-- ============ BUILD WALLET MODAL ============ -->
+<dialog class="modal xwide" id="buildModal" aria-labelledby="buildTitle">
+  <div class="modal-card build-card">
+    <h2 id="buildTitle">Building your wallet</h2>
+    <div class="stage" id="stageBuild" data-title="Live" data-idle-title="" data-idle=""></div>
+    <button class="btn primary wide hidden" id="bDone" type="button">Open my wallet</button>
+  </div>
+</dialog>
+
+
+<!-- glossary pop-up -->
+<div class="pop" id="pop" role="dialog" aria-modal="false" hidden>
+  <b id="popTitle"></b>
+  <p id="popText"></p>
+  <small id="popTech"></small>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="ethers.umd.min.js"></script>
+<script src="contract.js"></script>
+<script src="/wallet/provider-web.js"></script>
+<script src="stage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

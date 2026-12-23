@@ -1,0 +1,178 @@
+/* =========================================================
+   Live workflow stage
+   ========================================================= */
+.stage {
+  --k: 1;
+  border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  background: #0A2240; box-shadow: 0 24px 50px rgba(3, 12, 26, .3);
+  transition: border-color .4s, box-shadow .4s;
+}
+.stage.live { border-color: rgba(242, 169, 59, .6); }
+.stage.ok { border-color: rgba(95, 211, 166, .55); }
+.stage.bad { border-color: rgba(255, 122, 107, .6); }
+
+.stage-top { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--deep); border-bottom: 1px solid var(--line-soft); }
+.stage-title { font-weight: 700; font-size: 15px; white-space: nowrap; }
+.live-badge { display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 750; color: var(--coral); }
+.live-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: blink 1s infinite; }
+.stage.live .live-badge { display: inline-flex; }
+@keyframes blink { 50% { opacity: .25; } }
+.stage-steps { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.stage-steps li {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 4px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--faint); font-size: 12.5px; font-weight: 650; transition: all .3s var(--ease);
+}
+.stage-steps li span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); font-size: 11px; }
+.stage-steps li.now { color: #1A1406; background: var(--amber); border-color: var(--amber); transform: scale(1.05); }
+.stage-steps li.now span { background: rgba(26, 20, 6, .15); }
+.stage-steps li.done { color: var(--mint); border-color: rgba(95, 211, 166, .5); }
+.stage-steps li.done span { background: var(--mint); color: var(--prussian); }
+
+.stage-screen { position: relative; }
+.stage-svg { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; }
+.stage-idle {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px;
+  background: radial-gradient(60% 60% at 50% 45%, rgba(242,169,59,.08), transparent 70%);
+}
+.stage-idle svg { width: 90px; height: 70px; fill: none; stroke: var(--amber); stroke-width: 2.2; stroke-linecap: round; opacity: .85; }
+.stage-idle b { font-size: 20px; }
+.stage-idle p { color: var(--muted); max-width: 52ch; }
+
+.stage-bottom { padding: 12px 16px 14px; background: #081C36; border-top: 1px solid var(--line-soft); display: grid; gap: 10px; }
+.stage-cap { margin: 0; min-height: 48px; font-size: 16.5px; line-height: 1.45; color: var(--chalk); }
+.stage-cap.in { animation: capIn .4s var(--ease); }
+.stage-cap b { color: var(--amber); }
+@keyframes capIn { from { opacity: 0; transform: translateY(5px); } }
+.stage-row { display: flex; align-items: center; gap: 10px; }
+.stage-progress { flex: 1; height: 6px; border-radius: 3px; background: rgba(141, 169, 196, .2); overflow: hidden; }
+.stage-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--amber)); transition: width .6s var(--ease); }
+.stage.bad .stage-progress span { background: var(--coral); }
+.stage.ok .stage-progress span { background: var(--mint); }
+.st-btn { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--chalk); cursor: pointer; display: grid; place-items: center; }
+.st-btn:hover { border-color: var(--muted); }
+.st-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.st-pause .i-play { display: none; }
+.stage.paused .st-pause .i-play { display: block; }
+.stage.paused .st-pause .i-pause { display: none; }
+.st-speed { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.st-speed button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 10px; cursor: pointer; }
+.st-speed button[aria-pressed="true"] { background: var(--amber); color: #1A1406; }
+.st-replay { width: auto; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center; font: inherit; font-size: 13px; font-weight: 650; }
+.st-replay:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- drawing ---------- */
+.stage-svg text { font-family: var(--font); }
+.s-t { fill: var(--chalk); font-size: 17px; font-weight: 650; }
+.s-t2 { fill: var(--muted); font-size: 15px; }
+.s-big { fill: var(--chalk); font-size: 28px; font-weight: 800; }
+.s-bad-big { fill: var(--coral); font-size: 28px; font-weight: 800; }
+.s-good-big { fill: var(--mint); font-size: 24px; font-weight: 800; }
+.s-amt { fill: var(--amber); font-size: 20px; font-weight: 800; }
+.s-lbl { fill: var(--muted); font-size: 12.5px; }
+.s-val { fill: var(--chalk); font-family: var(--mono); font-size: 14.5px; }
+.s-lbl-d { fill: #0B2545; font-size: 13px; font-weight: 700; }
+.s-val-d { fill: #0B2545; font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.s-strike-d { fill: #3A5470; font-family: var(--mono); font-size: 13.5px; text-decoration: line-through; }
+.s-mono { fill: var(--chalk); font-family: var(--mono); font-size: 15px; }
+.s-mono-s { fill: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+.s-q { fill: var(--chalk); font-size: 16.5px; font-weight: 650; }
+.s-ans { fill: var(--mint); font-family: var(--mono); font-size: 14px; }
+.s-ans.bad { fill: var(--coral); }
+.s-card { fill: #133864; stroke: var(--line); stroke-width: 1.5; }
+.s-changed .s-card { stroke: var(--coral); }
+.s-redring { fill: none; stroke: var(--coral); stroke-width: 3; stroke-dasharray: 6 5; }
+.s-box { fill: #133864; stroke: var(--chalk); stroke-width: 2.2; }
+.s-panel { fill: rgba(16, 47, 87, .7); stroke: var(--line); stroke-width: 1.5; }
+.s-line { fill: none; stroke: var(--chalk); stroke-width: 3; }
+.s-thin { fill: none; stroke: var(--muted); stroke-width: 2; }
+.s-env { fill: var(--chalk); stroke: #C9D6E2; stroke-width: 1.5; }
+.s-env-v { fill: #DCE6EF; stroke: #9FB4C8; stroke-width: 1.5; }
+.s-flow { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.s-flow.bad { stroke: var(--coral); stroke-width: 2.6; }
+.s-gear { fill: var(--cyan); }
+.s-gear-hole { fill: #133864; }
+.s-tag-bg { fill: var(--panel-2); stroke: var(--line); }
+.s-tag-t { fill: var(--chalk); font-family: var(--mono); font-size: 12.5px; }
+.s-tag-a .s-tag-bg { fill: var(--amber); stroke: var(--amber); }
+.s-tag-a .s-tag-t { fill: #1A1406; font-weight: 600; }
+.s-tag-bad .s-tag-bg { fill: var(--coral); stroke: var(--coral); }
+.s-tag-bad .s-tag-t { fill: #2A0A06; font-weight: 600; }
+.s-bit { fill: var(--cyan); font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.s-bit.one { fill: var(--amber); }
+.s-bit.diff { fill: var(--coral); font-weight: 800; }
+.s-sa { fill: var(--cyan); opacity: .85; }
+.s-sb { fill: var(--amber); opacity: .85; }
+.s-at { fill: var(--cyan); font-size: 16px; font-weight: 800; }
+.s-bt { fill: var(--amber); font-size: 16px; font-weight: 800; }
+.s-ca { fill: var(--cyan); }
+.s-cb { fill: var(--amber); }
+.s-cok { fill: var(--mint); opacity: .8; }
+.s-cbad { fill: var(--coral); }
+.s-edge { fill: none; stroke: var(--line); stroke-width: 2; transition: stroke .3s; }
+.s-edge.on { stroke: var(--amber); stroke-width: 3.4; }
+.s-edge.on2 { stroke: var(--cyan); stroke-width: 2.6; stroke-dasharray: 5 4; }
+.s-node { fill: #102F57; stroke: var(--muted); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.s-node.on, .s-rootn.on { fill: var(--amber); stroke: var(--amber); }
+.s-node.sib { stroke: var(--cyan); stroke-width: 3; stroke-dasharray: 4 3; }
+.s-node.onbad, .s-rootn.onbad { fill: var(--coral); stroke: var(--coral); }
+.s-rootn { fill: #0A2240; stroke: var(--amber); stroke-width: 3; }
+.s-leaf { fill: #102F57; stroke: var(--chalk); stroke-width: 1.8; transition: fill .3s, stroke .3s; }
+.s-leaf-t { fill: var(--chalk); font-size: 12px; font-weight: 700; pointer-events: none; }
+.s-leafg.used .s-leaf { stroke: var(--faint); opacity: .7; }
+.s-leafg.used .s-leaf-t { fill: var(--faint); }
+.s-leafg.next .s-leaf { stroke: var(--amber); stroke-width: 2.6; }
+.s-leafg.on .s-leaf { fill: var(--amber); stroke: var(--amber); }
+.s-leafg.on .s-leaf-t { fill: #1A1406; }
+.s-leafg.sib .s-leaf { stroke: var(--cyan); stroke-width: 3; stroke-dasharray: 4 3; }
+.s-leafg.burn .s-leaf { animation: sBurnK calc(1.1s * var(--k)) var(--ease) forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes sBurnK { 0% { fill: var(--amber); } 40% { fill: var(--coral); transform: scale(1.3); } 100% { fill: #102F57; opacity: .45; transform: scale(1); } }
+.s-okbox { fill: var(--mint); }
+.s-badbox { fill: var(--coral); }
+.s-chain { fill: rgba(16, 47, 87, .85); stroke: var(--cyan); stroke-width: 2; }
+.s-chain-h { fill: var(--cyan); }
+.s-chain-t { fill: #0A2240; font-size: 16px; font-weight: 800; }
+.s-blk { fill: #133864; stroke: var(--cyan); stroke-width: 2; }
+.s-spin { fill: none; stroke: var(--amber); stroke-width: 3.5; stroke-dasharray: 40 30; animation: spinS 0.8s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spinS { to { transform: rotate(360deg); } }
+.s-okc { fill: var(--mint); }
+.s-noc { fill: var(--coral); }
+.s-mk { fill: none; stroke: #0A2240; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.s-person { fill: var(--cyan); }
+.s-coin { fill: var(--amber); stroke: #B8791C; stroke-width: 2; }
+.s-coin-t { fill: #1A1406; font-size: 16px; font-weight: 800; }
+.s-track { stroke: var(--line); stroke-width: 3; stroke-dasharray: 2 8; fill: none; }
+.s-keytile { fill: #133864; stroke: var(--chalk); stroke-width: 2; transition: fill .4s, stroke .4s; }
+.s-keytile.printed { stroke: var(--amber); fill: rgba(242, 169, 59, .18); }
+
+/* ---------- motion (scaled by speed via --k) ---------- */
+.stage-svg [class*="g-"] { transform-box: fill-box; transform-origin: center; }
+.g-fade { animation: gFade calc(.5s * var(--k)) var(--ease) calc(var(--d, 0s) * var(--k)) both; }
+.g-up { animation: gUp calc(.55s * var(--k)) var(--ease) calc(var(--d, 0s) * var(--k)) both; }
+.g-pop { animation: gPop calc(.5s * var(--k)) var(--ease) calc(var(--d, 0s) * var(--k)) both; }
+.g-in-l { animation: gInL calc(.55s * var(--k)) var(--ease) calc(var(--d, 0s) * var(--k)) both; }
+.g-in-r { animation: gInR calc(.55s * var(--k)) var(--ease) calc(var(--d, 0s) * var(--k)) both; }
+.g-draw { animation: gDraw calc(.7s * var(--k)) var(--ease) calc(var(--d, 0s) * var(--k)) both; }
+.g-fly { animation: gFly calc(1.1s * var(--k)) cubic-bezier(.5, 0, .3, 1) calc(var(--d, 0s) * var(--k)) both; }
+.g-fly2 { animation: gFly calc(1.4s * var(--k)) cubic-bezier(.5, 0, .3, 1) calc(var(--d, 0s) * var(--k)) both; }
+.g-cell { animation: gCell calc(.35s * var(--k)) var(--ease) calc(var(--d, 0s) * var(--k)) both; }
+.stage-svg .g-spin { animation: gSpin calc(2.2s * var(--k)) linear infinite; transform-box: view-box; }
+@keyframes gFade { from { opacity: 0; } }
+@keyframes gUp { from { opacity: 0; transform: translateY(16px); } }
+@keyframes gPop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes gInL { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes gInR { from { opacity: 0; transform: translateX(40px); } }
+@keyframes gDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gFly { to { transform: translate(var(--tx, 0), var(--ty, 0)) scale(var(--s, 1)); opacity: var(--o, 1); } }
+@keyframes gCell { from { opacity: 0; transform: scale(.2) rotate(-60deg); } }
+@keyframes gSpin { to { transform: rotate(360deg); } }
+.stage.paused .stage-svg *, .stage.paused .stage-svg { animation-play-state: paused !important; }
+
+@media (max-width: 820px) {
+  .stage-top { flex-wrap: wrap; }
+  .stage-steps { margin-left: 0; justify-content: flex-start; }
+  .stage-cap { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-svg * { animation-duration: .01ms !important; animation-delay: 0s !important; }
+}
+.s-shield-d { fill: #0A2240; }

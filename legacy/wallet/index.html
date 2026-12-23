@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LamportWallet (web app)</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="web">
+<div class="web-wrap">
+  <div class="lw" id="lw"></div>
+  <aside class="web-side">
+    <h2>LamportWallet, web app</h2>
+    <p>The same wallet as the Chrome extension, running in this tab.</p>
+    <ul>
+      <li>Keep this tab open while you use the DApp. The DApp connects to the wallet through it, and approval screens appear here.</li>
+      <li>Your secrets are encrypted with your password and kept in this browser only.</li>
+      <li>For the safest version, use the Chrome extension: <code>wallet</code> folder → Chrome → Extensions → Load unpacked.</li>
+    </ul>
+    <a href="/">Open the DApp</a>
+  </aside>
+</div>
+<script src="ethers.umd.min.js"></script>
+<script src="contracts.js"></script>
+<script src="engine.js"></script>
+<script src="web-host.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

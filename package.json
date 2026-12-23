@@ -1,0 +1,19 @@
+{
+  "name": "lamport-wallet",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "demo": "hardhat run scripts/demo.js",
+    "dapp": "node scripts/serve-dapp.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "ethers": "^6.17.0",
+    "hardhat": "^2.30.0"
+  }
+}
